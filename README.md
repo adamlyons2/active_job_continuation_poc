@@ -8,7 +8,7 @@ This Rails 8 application demonstrates:
 - **ContinuableUserUpdateJob**: Uses `ActiveJob::Continuable` to track progress with cursors and resume from the last checkpoint after interruption
 - **RegularUserUpdateJob**: Standard job that restarts from the beginning if interrupted
 
-Both jobs update 100 users by touching their `updated_at` timestamp with a 0.1s delay per user (~10 seconds total).
+Both jobs update 100 users by touching their `updated_at` timestamp with a 1s delay per user (~1 seconds total).
 
 ## Setup
 
@@ -54,13 +54,13 @@ bin/jobs
 
 3. **Monitor progress**: Watch the Solid Queue worker terminal output
 
-4. **Interrupt at ~50%**: Press `Ctrl+C` in the worker terminal after ~5 seconds (when ~50 users processed)
+4. **Interrupt at ~50%**: Press `Ctrl+C` in the worker terminal after ~20 seconds (when ~20 users processed)
 
 5. **Restart worker**: Run `bin/jobs` again
 
 6. **Observe**: The job automatically resumes from the last user ID it processed. Check the browser - refresh to see only remaining users being updated.
 
-**Expected Result**: Job picks up exactly where it left off. No duplicate work. Users 1-50 remain unchanged, users 51-100 get updated.
+**Expected Result**: Job picks up exactly where it left off. No duplicate work. Users 1-20 remain unchanged, users 21-100 get updated.
 
 ### Test B: Regular Job (Restarts from Beginning)
 
@@ -79,7 +79,7 @@ bin/jobs
 
 6. **Observe**: The job restarts from User #1. Check the browser - refresh to see duplicate work happening on already-processed users.
 
-**Expected Result**: Job restarts completely. Duplicate work occurs. Users 1-50 get touched twice, wasting 5 seconds of processing time.
+**Expected Result**: Job restarts completely. Duplicate work occurs. Users 1-50 get touched twice, wasting compute time.
 
 ## Key Implementation Details
 
@@ -93,7 +93,7 @@ class ContinuableUserUpdateJob < ApplicationJob
     step :update_users do |step|
       User.find_each(start: step.cursor) do |user|
         user.touch
-        sleep 0.1
+        sleep 1
         step.advance! from: user.id  # Checkpoint at each user
       end
     end
@@ -114,7 +114,7 @@ class RegularUserUpdateJob < ApplicationJob
   def perform
     User.find_each do |user|
       user.touch
-      sleep 0.1
+      sleep 1
     end
   end
 end
