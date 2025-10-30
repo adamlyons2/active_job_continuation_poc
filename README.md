@@ -8,7 +8,7 @@ This Rails 8 application demonstrates:
 - **ContinuableUserUpdateJob**: Uses `ActiveJob::Continuable` to track progress with cursors and resume from the last checkpoint after interruption
 - **RegularUserUpdateJob**: Standard job that restarts from the beginning if interrupted
 
-Both jobs update 100 users by touching their `updated_at` timestamp with a 0.1s delay per user (~10 seconds total).
+Both jobs update 100 users by touching their `updated_at` timestamp with a 0.5s delay per user (~50 seconds total).
 
 ## Setup
 
